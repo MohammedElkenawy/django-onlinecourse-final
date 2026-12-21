@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ course.name }}</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark mb-4">
+    <a class="navbar-brand" href="{% url 'onlinecourse:index' %}">Online Course App</a>
+</nav>
+
+<div class="container">
+    <h1 class="mb-2">{{ course.name }}</h1>
+    <p class="text-muted">{{ course.description }}</p>
+
+    <h3 class="mt-4">Lessons</h3>
+    <div class="list-group mb-4">
+        {% for lesson in course.lesson_set.all %}
+            <div class="list-group-item">
+                <h5>{{ lesson.order }}. {{ lesson.title }}</h5>
+                <p class="mb-0">{{ lesson.content }}</p>
+            </div>
+        {% empty %}
+            <p>No lessons available yet.</p>
+        {% endfor %}
+    </div>
+
+    {% if user.is_authenticated %}
+        <h3>Exam</h3>
+        <form action="{% url 'onlinecourse:submit' course.id %}" method="post">
+            {% csrf_token %}
+            {% for question in course.question_set.all %}
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <strong>{{ question.question_text }}</strong> ({{ question.grade }} pts)
+                    </div>
+                    <div class="card-body">
+                        {% for choice in question.choice_set.all %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox"
+                                       name="choice" id="choice_{{ choice.id }}" value="{{ choice.id }}">
+                                <label class="form-check-label" for="choice_{{ choice.id }}">
+                                    {{ choice.choice_text }}
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">Submit Exam</button>
+        </form>
+    {% endif %}
+</div>
+</body>
+</html>
